@@ -68,6 +68,6 @@ pasos y el estado real están en [gitops-lite.md](02-ultra-lite/gitops-lite.md).
 
 ## Regla mnemotécnica
 
-- **`01-plan`** = lo que querías hacer.
-- **`02-ultra-lite`** = lo que hiciste y cómo lo demostraste.
-- **`03-referencia`** = lo que quedó pendiente o es N/A por RAM.
+- **`01-plan`** = el plan.
+- **`02-ultra-lite`** = adaptacion
+- **`03-referencia`** = N/A por RAM.
