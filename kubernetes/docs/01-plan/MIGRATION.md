@@ -1,6 +1,6 @@
 # Guía de migración de la plataforma: de Compose a K3s
 
-**Estado: ya tienes los archivos de implementación, pero no hay nada desplegado.** Esta guía se escribió tomando como base
+**Estado de la guía: se escribió cuando aún no había nada desplegado.** Esta guía se escribió tomando como base
 [PLATFORM-MIGRATION-PLAN.md](../../../distributedsystems-main/PLATFORM-MIGRATION-PLAN.md),
 que se queda en el repositorio de Compose. Aquí **no** se ejecutó
 Terraform, `kubectl`, Flux, Docker, `make` ni ninguna suite de
@@ -9,6 +9,40 @@ pruebas. Cuando veas algo como "Ya está en ...", significa que ese archivo exis
 Docker Compose sigue siendo el entorno de **desarrollo local**. El stack de K3s es
 el runtime al que apuntamos. Si quieres ir marcando casilla por casilla, usa
 [MIGRATION-CHECKLIST.md](./MIGRATION-CHECKLIST.md).
+
+> **Actualización real:** esta guía se escribió antes de desplegar nada. Después
+> sí se desplegó y se probó el perfil ultra-lite de 2 GB: 14 pruebas reales,
+> GitHub Actions y Flux activos. Donde aquí dice «no se ejecutó», léelo como
+> «no se ejecutó la plataforma completa de 3 nodos». La evidencia está en el
+> [acta de pruebas](../02-ultra-lite/acta-pruebas-ultra-lite.md) y en
+> [gitops-lite.md](../02-ultra-lite/gitops-lite.md).
+>
+> **Cumplimiento del plan:** de los 49 puntos `P0.1`–`P8.5`, **6 están completos**,
+> **14 parciales** y **29 no aplican con 2 GB**. Contando el parcial como media
+> casilla: **~27 % del plan completo**, o **~65 % de lo que sí era aplicable** en
+> este perfil. El desglose está al final de este archivo.
+
+---
+
+## Desglose del cumplimiento
+
+| Bloque | Completos | Parciales | N/A | Comentario |
+|--------|-----------|-----------|-----|------------|
+| P0 — imágenes y prerrequisitos | 2 | 1 | 0 | Imágenes, config 12-factor y GHCR; las etiquetas semver no están completas |
+| P1 — Terraform | 0 | 0 | 5 | Sin VMs ni backend remoto |
+| P2 — cargas y datos | 1 | 4 | 0 | Kustomize, Ingress, HPA/PDB y NetworkPolicies sí; sin operadores ni MetalLB |
+| P3 — colas | 2 | 1 | 2 | RabbitMQ, publisher y worker funcionan; sin KEDA ni alertas |
+| P4 — CI/CD | 0 | 2 | 3 | CI y release corren en GitHub; sin OIDC, cosign ni protección de ramas |
+| P5 — Flux/GitOps | 0 | 2 | 5 | Flux mínimo y drift corregido; sin SOPS, promoción ni notificaciones |
+| P6 — observabilidad | 0 | 0 | 6 | Saltada por decisión del profesor y falta de RAM |
+| P7 — seguridad | 0 | 3 | 5 | securityContext, RBAC y usuarios de BD; sin Wazuh, TLS ni kube-bench |
+| P8 — corte y resiliencia | 1 | 3 | 1 | Pod-kill, vuelcos y runbooks; sin cutover real ni restore drill |
+| **Total** | **6** | **14** | **29** | **~27 % del plan / ~65 % de lo aplicable** |
+
+La cuenta excluye a propósito los puntos que requieren 3 nodos, VMs, DNS real,
+OIDC, LGTM o Wazuh: marcarlos como «hechos» sería mentir. Si algún día tienes
+≥16 GB, el hueco que queda es exactamente ese: P1, P6, la parte HA de P2/P3/P5
+y el corte P8.
 
 > **Perfil de pruebas en 8 GB:** `envs/dev` ahora levanta **1 VM** (6 GiB) en vez de
 > 3, con 1 réplica por componente de app/datos, parches de Flux solo para dev, la Fase 6
