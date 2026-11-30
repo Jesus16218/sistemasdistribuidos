@@ -101,9 +101,3 @@ y el orden: [MIGRATION.md](./MIGRATION.md).
 - [ ] P8.4 Escribir runbooks: deploy, rollback, pérdida de nodo, backlog de cola, incidente de seguridad — Ya está en `docs/runbooks/{deploy,rollback,node-loss,queue-backlog,security-incident}.md`.
 - [ ] P8.5 Retirar los contenedores HAProxy/Keepalived de la ruta de producción — Ya está en `docs/runbooks/deploy.md` y `docs/runbooks/rollback.md`; tú debes: dar el visto bueno después del período de estabilización y detener los contenedores antiguos en el host de Compose.
 
-## Puerta final (todo manual, nada verificado)
-
-- [ ] Todos los prerrequisitos externos de la sección 2 de `MIGRATION.md` están disponibles: VMs, estado S3/DynamoDB, DNS, IPs de MetalLB, GHCR/OIDC, protección en GitHub, claves age/SOPS, webhook de Slack, emisor ACME, contraseñas reales.
-- [ ] Ya ejecutaste las suites de pruebas de CI y los escenarios de caos en Kubernetes, y aceptaste los resultados de SLO en `docs/slo.md`. En dev-lite, los escenarios HA/quorum y los SLO de la Fase 6 son N/A (mira `docs/dev-lite-profile.md`).
-- [ ] Ya completaste y documentaste al menos una prueba de restauración siguiendo `docs/backup-restore.md`.
-- [ ] Ya revisaste `docs/secrets-and-access.md` y reemplazaste todos los valores de ejemplo antes de cualquier despliegue compartido.
