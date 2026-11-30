@@ -2,6 +2,15 @@
 
 Este plan complementa [ToDo.md](../../../distributedsystems-main/ToDo.md). Aquí se describe cómo llevar el stack basado en Compose (mira el [README.md](../../../distributedsystems-main/README.md)) a Kubernetes con las tecnologías de abajo. Docker Compose se queda como entorno de desarrollo local.
 
+> **Cómo quedó en la máquina real (2 GB):** el orden de abajo es el deseado para
+> la plataforma completa. Aquí no se pudo seguir tal cual: primero se desplegó
+> todo con `kubectl apply -k` en K3s directo y después se añadió Flux en versión
+> mínima, solo para reconciliar `deploy/ultra-lite`. Por eso la frase «todo lo
+> que viene después se despliega vía Git» era cierta en el plan, pero **no** en
+> el stack que corrió. El estado real de cada fase está en
+> [gitops-lite.md](../02-ultra-lite/gitops-lite.md) y en el
+> [acta de pruebas](../02-ultra-lite/acta-pruebas-ultra-lite.md).
+
 ## Decisiones de tecnología
 
 | Área | Elección | Por qué |
@@ -183,3 +192,9 @@ worker/                          # queue consumer
 5. Fase 6 (OTel + LGTM) antes de meter colas, para que el trabajo de colas sea trazable.
 6. Fase 3 (RabbitMQ + worker).
 7. Fase 7 (Wazuh y endurecimiento), y después el cutover de la Fase 8.
+
+**Orden que se pudo ejecutar con 2 GB:** Fase 0 → K3s directo → Fases 2, 3 y 7
+parcial → Fases 4 y 5 en versión lite → verificación y prueba de drift. La Fase
+1 quedó N/A, la 6 se saltó por decisión del profesor y la 8 necesita el entorno
+de producción. El detalle está en
+[gitops-lite.md](../02-ultra-lite/gitops-lite.md).
