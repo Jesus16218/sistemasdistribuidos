@@ -30,6 +30,7 @@ No hace falta leerlos todos: sigue el orden de la sección «Por dónde empezar�
 | [ultra-lite-2gb.md](02-ultra-lite/ultra-lite-2gb.md) | Perfil real: `.wslconfig`, presupuesto de memoria por pod, instalación, verificación y troubleshooting. | **Primero**. Explica por qué 2 GB y qué se recortó. |
 | [acta-pruebas-ultra-lite.md](02-ultra-lite/acta-pruebas-ultra-lite.md) | 14 pruebas en primera persona: hipótesis, comandos, resultado real y veredicto. | Cuando te pidan evidencia de que funciona. |
 | [gitops-lite.md](02-ultra-lite/gitops-lite.md) | La parte de GitHub (Fases 4 y 5) que sí se activó en 2 GB: workflows, Flux mínimo, drift corregido y límites. | **Nuevo**: cuando te pidan explicar GitOps sin pasar de RAM. |
+| [guia-presentacion.md](02-ultra-lite/guia-presentacion.md) | Guion de 10-12 minutos con comandos en vivo, respuestas a preguntas y qué decir de cada fase. | **Mañana**: ábrela y lee; no hace falta memorizar. |
 
 ## 03-referencia/ — procedimientos del plan completo (no ejecutados aquí)
 

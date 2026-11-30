@@ -12,6 +12,7 @@ con 2 GB de RAM. El Compose original sigue intacto en
 - **[Acta de 14 pruebas reales](docs/02-ultra-lite/acta-pruebas-ultra-lite.md)** — evidencia de lo que funciona.
 - **[Guía del plan en español](docs/01-plan/MIGRATION-ES.md)** — qué fases se pidieron y cuáles quedaron N/A.
 - **[GitOps lite](docs/02-ultra-lite/gitops-lite.md)** — la parte de GitHub (Fases 4 y 5) ya activa en 2 GB.
+- **[Guion para presentar](docs/02-ultra-lite/guia-presentacion.md)** — 10-12 minutos, comandos y respuestas para el profesor.
 
 ## Acceso rápido
 
