@@ -1,0 +1,32 @@
+# GitOps lite para el perfil de 2 GB.
+# Antes de aplicarlo, instala los controladores minimos de Flux:
+#   flux install --components=source-controller,kustomize-controller
+# Si subes esta carpeta a la raiz del repo en vez de a kubernetes/, cambia path.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: ultra-lite
+  namespace: flux-system
+spec:
+  interval: 10m
+  url: https://github.com/Jesus16218/sistemasdistribuidos.git
+  ref:
+    branch: main
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ultra-lite
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 2m
+  path: ./kubernetes/deploy/ultra-lite
+  # prune en falso hasta verificar el primer sync: asi Flux no borra lo que
+  # aplico a mano el script k3s-ultra-lite.sh.
+  prune: false
+  wait: true
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: ultra-lite

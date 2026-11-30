@@ -1,0 +1,24 @@
+# Perfil "ultra-lite" para 2 GB disponibles: K3s directo en WSL (sin VM
+# libvirt), sin Longhorn/Flux/Wazuh/OTel. Mantiene Deployments, Services,
+# Ingress, HPA, PDB, probes, ConfigMap/Secret, cola y worker.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+patches:
+  # ExternalSecret requiere un CRD que este perfil no instala; el Secret
+  # equivalente se crea en data/data.yaml.
+  - patch: |-
+      apiVersion: external-secrets.io/v1beta1
+      kind: ExternalSecret
+      metadata:
+        name: store-app-secret
+        namespace: store
+      $patch: delete
+  - path: replicas.yaml
+  - path: image-patches.yaml
+  - path: resources.yaml
+  - path: hpa.yaml
+  - path: pdb.yaml
+  - path: configmap-patch.yaml
+  - path: ingress-patch.yaml

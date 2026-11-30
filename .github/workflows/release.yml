@@ -1,0 +1,53 @@
+name: Release - imagenes ultra-lite
+
+# Construye en GitHub, no en tu maquina de 2 GB.
+# El cluster sigue usando las imagenes .tar locales con imagePullPolicy: Never;
+# publicar en GHCR es el paso previo para que Flux pueda recrear pods en otro host.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  imagenes:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - nombre: web
+            contexto: kubernetes/web
+          - nombre: api
+            contexto: kubernetes/application
+          - nombre: worker
+            contexto: kubernetes/worker
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Entrar en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Etiquetas
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/jesus16218/sistemasdistribuidos/${{ matrix.nombre }}
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=ultra-lite
+
+      - name: Construir y subir
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.contexto }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

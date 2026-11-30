@@ -1,0 +1,2 @@
+# Movido a ./data/seed-job.yaml para que `kubectl kustomize deploy/ultra-lite/data`
+# valide también el Job de siembra. Este archivo se conserva solo como puntero.

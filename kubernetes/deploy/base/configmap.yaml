@@ -1,0 +1,42 @@
+# Shared non-secret configuration for the store workloads.
+# Service locations are Kubernetes DNS names; credentials come from the
+# ExternalSecret in externalsecret.yaml.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: store-config
+  namespace: store
+  labels:
+    app.kubernetes.io/name: store-config
+    app.kubernetes.io/instance: store
+data:
+  DB_HOST: mariadb-proxy.store-data.svc.cluster.local
+  DB_PORT: "3306"
+  DB_NAME: store
+  MONGO_HOSTS: mongodb-0.mongodb-svc.store-data.svc.cluster.local:27017,mongodb-1.mongodb-svc.store-data.svc.cluster.local:27017,mongodb-2.mongodb-svc.store-data.svc.cluster.local:27017
+  MONGO_REPLICA_SET: rs0
+  MONGO_DB: store_reviews
+  # The operator creates store-app in store_reviews (not admin).
+  MONGO_AUTH_SOURCE: store_reviews
+  REDIS_SENTINEL_HOSTS: redis-sentinel.store-data.svc.cluster.local:26379
+  REDIS_SENTINEL_NAME: mymaster
+  RABBITMQ_EXCHANGE: store.events
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc.cluster.local:4317
+  OTEL_ENABLED: "true"
+  LOG_LEVEL: info
+  PORT: "8080"
+---
+# nginx renders its proxy targets from these values at container start.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+  namespace: store
+  labels:
+    app.kubernetes.io/name: web-config
+    app.kubernetes.io/instance: store
+data:
+  API_UPSTREAM: api.store.svc.cluster.local:8080
+  OTEL_COLLECTOR_HTTP: otel-collector.observability.svc.cluster.local:4318
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc.cluster.local:4317

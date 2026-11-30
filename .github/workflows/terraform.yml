@@ -1,0 +1,21 @@
+name: Terraform - plataforma completa (no activa en 2 GB)
+
+# Fase 1 sigue N/A en el perfil ultra-lite: no hay VMs ni backend remoto.
+# Este workflow solo existe para dejar constancia del paso y avisar, no para
+# aprovisionar nada desde aqui.
+on:
+  workflow_dispatch:
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Aviso
+        run: |
+          if [ -d kubernetes/infra ]; then
+            echo "infra/ existe: la plataforma completa requiere un host con mas RAM."
+          else
+            echo "infra/ no existe: Fase 1 queda N/A por RAM."
+          fi

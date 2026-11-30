@@ -1,0 +1,51 @@
+# Siembra el catálogo (MariaDB) y los reviews de ejemplo (MongoDB) usando la
+# misma imagen de la API; se aplica después de que apps y datos estén Ready.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: store-seed
+  namespace: store
+spec:
+  backoffLimit: 20
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: store-seed
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: store-seed
+          image: store-api:ultra-lite
+          imagePullPolicy: Never
+          command: ["node", "init-db.js"]
+          envFrom:
+            - configMapRef:
+                name: store-config
+          env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: store-app-secret
+                  key: DB_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: store-app-secret
+                  key: DB_PASSWORD
+            - name: MONGO_USER
+              valueFrom:
+                secretKeyRef:
+                  name: store-app-secret
+                  key: MONGO_USER
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: store-app-secret
+                  key: MONGO_PASSWORD
+          resources:
+            requests:
+              cpu: 20m
+              memory: 96Mi
+            limits:
+              cpu: 200m
+              memory: 320Mi

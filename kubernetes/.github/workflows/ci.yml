@@ -1,0 +1,35 @@
+name: CI - perfil ultra-lite
+
+# Se ejecuta en los servidores de GitHub: no gasta RAM de tu WSL.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kubernetes
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar kubectl y Node
+        uses: azure/setup-kubectl@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Comprobar manifiestos y sintaxis
+        run: make validate
+
+      - name: Pruebas de la API
+        working-directory: kubernetes/application
+        run: npm ci && npm test
+
+      - name: Pruebas del worker
+        working-directory: kubernetes/worker
+        run: npm ci && npm test

@@ -1,0 +1,34 @@
+# Traefik is bundled with K3s; only the Ingress object is managed here.
+# cert-manager is installed separately and provides the two ClusterIssuers.
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: store
+  namespace: store
+  labels:
+    app.kubernetes.io/name: store
+    app.kubernetes.io/instance: store
+    app.kubernetes.io/component: ingress
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - store.example.com
+      secretName: store-tls
+  rules:
+    - host: store.example.com
+      http:
+        paths:
+          # nginx proxies /api/ to the API Service itself.
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http

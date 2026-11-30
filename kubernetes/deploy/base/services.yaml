@@ -1,0 +1,39 @@
+# Internal services. The worker has no inbound Service by design.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: store
+  labels:
+    app.kubernetes.io/name: web
+    app.kubernetes.io/instance: store
+    app.kubernetes.io/component: web
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: store
+  labels:
+    app.kubernetes.io/name: api
+    app.kubernetes.io/instance: store
+    app.kubernetes.io/component: api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP

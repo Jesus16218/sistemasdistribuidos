@@ -1,0 +1,40 @@
+# Imágenes construidas en local e importadas al containerd de K3s por
+# scripts/ultra-lite-images.sh. GHCR es privado y no se puede pull en este perfil.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: store
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          image: store-web:ultra-lite
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: store
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          image: store-api:ultra-lite
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: store
+spec:
+  template:
+    spec:
+      containers:
+        - name: worker
+          image: store-worker:ultra-lite
+          imagePullPolicy: Never

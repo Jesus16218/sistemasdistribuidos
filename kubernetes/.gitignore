@@ -1,0 +1,4 @@
+# Las imagenes .tar se construyen en local con `make ultra-lite-images`.
+# No las subimos a GitHub: pesan ~161 MB y son especificas de este WSL.
+.ultra-lite-images/
+*.tar

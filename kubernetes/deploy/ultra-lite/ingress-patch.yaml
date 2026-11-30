@@ -1,0 +1,23 @@
+# Sin cert-manager: HTTP en cualquier host, útil con port-forward/localhost.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: store
+  namespace: store
+  annotations:
+    cert-manager.io/cluster-issuer: null
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.tls: "false"
+spec:
+  tls: null
+  rules:
+    - host: ""
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http

@@ -1,0 +1,51 @@
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Emit only when ngx_otel_module is loadable; the entrypoint strips these
+    # lines when the module is unavailable or the configuration fails to parse.
+    otel_service_name store-web;
+    otel_trace on;
+    otel_trace_context propagate;
+
+    location = /healthz {
+        access_log off;
+        default_type application/json;
+        return 200 '{"status":"ok"}';
+    }
+
+    location = /catalog.js {
+        alias /usr/share/nginx/catalog.js;
+    }
+
+    location = /catalog.css {
+        alias /usr/share/nginx/catalog.css;
+    }
+
+    location = /telemetry.js {
+        alias /usr/share/nginx/telemetry.js;
+    }
+
+    # Browser spans: /otlp/v1/traces -> http://<collector>:4318/v1/traces
+    location /otlp/ {
+        proxy_pass http://${OTEL_COLLECTOR_HTTP}/;
+        proxy_set_header Host $host;
+        access_log off;
+    }
+
+    location /api/ {
+        proxy_pass http://${API_UPSTREAM}/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Presentation-LB $http_x_presentation_lb;
+        proxy_set_header X-Web-Node $hostname;
+        proxy_set_header traceparent $http_traceparent;
+        proxy_set_header tracestate $http_tracestate;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
