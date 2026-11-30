@@ -21,7 +21,9 @@ el runtime al que apuntamos. Si quieres ir marcando casilla por casilla, usa
 > `bash scripts/k3s-ultra-lite.sh`. K3s corre directo en WSL (sin VM), con
 > MariaDB/MongoDB/Redis/RabbitMQ en un solo pod. Se conservan la funcionalidad
 > (catálogo, reseñas async, caché, cola/DLQ, probes, HPA/PDB e Ingress) y se
-> marcan como N/A Terraform, Flux, Longhorn, Wazuh, LGTM y HA.
+> marcan como N/A Terraform, Longhorn, Wazuh, LGTM y HA. Flux sí se activó
+> después en versión mínima (solo `source-controller` y `kustomize-controller`):
+> los detalles están en [gitops-lite.md](../02-ultra-lite/gitops-lite.md).
 >
 > **Nota sobre este workspace:** las rutas de la plataforma completa (`infra/`,
 > `clusters/`, `deploy/platform/`, `deploy/overlays/`, `.github/`) se quitaron

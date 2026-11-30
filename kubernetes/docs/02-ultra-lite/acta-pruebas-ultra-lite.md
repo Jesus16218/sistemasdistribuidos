@@ -287,6 +287,39 @@ curl -fsS -X POST "$BASE/api/cache/clear" >/dev/null
 
 ---
 
+## Prueba 14 — GitOps lite: GitHub + Flux y corrección de drift
+
+**Mi hipótesis:** puedo cumplir la Fase 5 en su versión reducida: subir los manifiestos a GitHub, instalar solo dos controladores de Flux y comprobar que el clúster corrige un cambio manual sin tumbar los servicios ni pasar de 2 GB.
+
+**Comandos que lancé:**
+
+```bash
+git commit -m "Añadir perfil kubernetes ultra-lite y GitOps minimo para 2 GB"
+git push https://github.com/Jesus16218/sistemasdistribuidos.git main
+flux install --components=source-controller,kustomize-controller
+kubectl apply -f clusters/ultra-lite/flux.yaml
+flux reconcile kustomization ultra-lite --with-source
+flux get sources git -A
+flux get kustomizations -A
+kubectl -n store label deployment/web drift-test=yes --overwrite
+flux reconcile kustomization ultra-lite --with-source
+kubectl -n store get deploy web -o jsonpath='{.metadata.labels.drift-test}'
+```
+
+**Lo que observé:**
+
+- El push por SSH falló (`Permission denied (publickey)`), pero por HTTPS con el token guardado funcionó. El commit quedó como `21399f3` en `main`.
+- `source-controller` y `kustomize-controller` en `Running`, sin reinicios.
+- `GitRepository/ultra-lite` **Ready** en `main@sha1:21399f3f`; `Kustomization/ultra-lite` **Ready** con `Applied revision: main@sha1:21399f3f`.
+- `flux logs --level=error -A`: sin errores.
+- Puse `drift-test=yes` a mano en `deploy/web`; tras el reconcile la etiqueta desapareció.
+- Después: todos los pods `Running`/`Completed`, `web=200`, `healthz=200`.
+- Memoria: antes 507 MiB disponibles, después 451 MiB disponibles.
+
+**Mi conclusión:** ✅ **PASÓ** para la versión lite. El plan completo sigue sin cubrirse: no hay SOPS, notificaciones ni promoción dev→prod, y las imágenes de la app siguen siendo las `.tar` locales porque el manifiesto mantiene `imagePullPolicy: Never`. Flux reconcilia configuración, no imágenes.
+
+---
+
 ## El resumen que firmo
 
 | # | ID del plan | Prueba | Veredicto que yo anoto |
@@ -304,12 +337,14 @@ curl -fsS -X POST "$BASE/api/cache/clear" >/dev/null
 | 11 | P8.2 | Muerte de MariaDB | ✅ PASÓ (503 → 15 s → 12 productos) |
 | 12 | P8.3 | Backup lógico | 🟡 PARCIAL (falta restore drill) |
 | 13 | resilience-lab | Smoke y efecto caché | ✅ PASÓ (media 4 ms, miss 39 ms) |
+| 14 | P5.1 | GitHub + Flux lite y corrección de drift | ✅ PASÓ (revisión `21399f3f`) |
 
-**Estado final que comprobé:** todos los pods `Running` o `Completed`; api 1/1, web 1/1, worker 2/2; MariaDB, MongoDB, RabbitMQ, Redis y Sentinel 1/1; las cinco colas a 0; `web=200` y `healthz=200`; 541 MiB disponibles. No dejé ningún experimento activo.
+**Estado final que comprobé:** todos los pods `Running` o `Completed`; api 1/1, web 1/1, worker 2/2; MariaDB, MongoDB, RabbitMQ, Redis y Sentinel 1/1; las cinco colas a 0; `web=200` y `healthz=200`. Al terminar las 13 pruebas originales había 541 MiB disponibles; con Flux instalado quedan 451 MiB. No dejé ningún experimento activo.
 
 ## Lo que marco N/A y por qué
 
-- **Fase 1 (Terraform), Fase 4 (GitHub Actions), Fase 5 (Flux/SOPS):** desde aquí no tengo VMs, backend remoto, permisos GHCR/OIDC ni un repo ejecutando pipelines.
+- **Fase 1 (Terraform):** sigue N/A: no tengo VMs ni backend remoto. El workflow de Terraform solo deja constancia de eso.
+- **Fase 4 (GitHub Actions) y Fase 5 (Flux), versión lite:** sí se activaron (prueba 14). Quedan fuera SOPS, las notificaciones, la promoción dev→prod por PR y el consumo de imágenes desde GHCR: no tengo permisos OIDC ni RAM para el stack completo.
 - **Fase 6 (OTel/LGTM/SLO):** la dejé apagada por falta de RAM; `OTEL_ENABLED=false`.
 - **P2.2 MetalLB/VIP, P3.4 alertas, P3.5 KEDA:** no hay VIP, collector ni KEDA en ultra-lite.
 - **P7.1–P7.3, P7.5–P7.8:** Wazuh, kube-bench, cert-manager/TLS, autenticación en ingress y verificación de firmas no están desplegados.

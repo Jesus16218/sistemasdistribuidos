@@ -1,6 +1,6 @@
 # Perfil ultra-lite: todo el entorno en ~2 GB
 
-Cuando Windows te deja poca memoria libre, el perfil `dev-lite` con VM libvirt ya no cabe. Este perfil mete **la migración completa en K3s directo dentro de WSL** (sin VM, sin Terraform, sin Flux) con un pod por servicio y límites de memoria ajustados. No es un capricho: es lo que entraba en la memoria disponible.
+Cuando Windows te deja poca memoria libre, el perfil `dev-lite` con VM libvirt ya no cabe. Este perfil mete **la migración completa en K3s directo dentro de WSL** (sin VM y sin Terraform) con un pod por servicio y límites de memoria ajustados. Flux sí cabe, pero en versión mínima: dos controladores y sin las piezas pesadas de la plataforma. No es un capricho: es lo que entraba en la memoria disponible.
 
 | Requisito funcional | Cómo se cumple aquí |
 |---------------------|---------------------|
@@ -11,7 +11,8 @@ Cuando Windows te deja poca memoria libre, el perfil `dev-lite` con VM libvirt y
 | Caché | Redis 1 pod (48 MiB) + 1 Sentinel con configuración escribible |
 | Cola / worker / DLQ | RabbitMQ 1 pod, colas quorum y DLQs declaradas por el worker |
 | Imágenes | Construidas en local e importadas al containerd de K3s (GHCR es privado) |
-| GitOps / IaC / LGTM / Wazuh / HA | **N/A por RAM**; los manifiestos de la plataforma completa se eliminaron de este workspace y solo quedan como referencia el plan y la checklist |
+| GitOps (Fases 4 y 5) | En versión lite: workflows en GitHub y Flux con dos controladores, reconcilando `deploy/ultra-lite` desde `main`. Ver [gitops-lite.md](gitops-lite.md) |
+| IaC / LGTM / Wazuh / HA | **N/A por RAM**; los manifiestos de la plataforma completa se eliminaron de este workspace y solo quedan como referencia el plan y la checklist |
 
 ## Presupuesto de memoria
 
@@ -134,7 +135,7 @@ Lo normal es ver 1 nodo `Ready`, 8 pods en `Running` (además de los Jobs ya ter
 | 5 — Seguridad | OK | `runAsNonRoot=true`, `readOnlyRootFilesystem=true`, `capabilities.drop=["ALL"]` en web/api/worker; 9 NetworkPolicies en `store` y 7 en `store-data` |
 | 6 — Observabilidad | **N/A → desactivada** | `OTEL_ENABLED=false`, endpoint vacío; collector no desplegado; health checks y HPA siguen activos |
 | 7 — Resiliencia | OK | Borrar el pod de web lo recrea y `rollout status` termina en segundos; DLQ vacía tras el fix de `redis.connect()` |
-| 8 — GitOps/IaC/SLO | **N/A** | Sin Terraform/Flux/Longhorn/Wazuh; el plan completo queda solo como referencia documental para ≥16 GB |
+| 8 — GitOps/IaC/SLO | **PARCIAL** | GitHub Actions y Flux mínimo sí están activos y corrigen drift; Terraform/Longhorn/Wazuh/SLO siguen N/A y el plan completo queda como referencia para ≥16 GB |
 
 Al terminar, `free -m` mostró `Mem: 1904 total, 1474 used, 430 available`, dentro de los 2 GB del WSL.
 
@@ -168,4 +169,4 @@ Al terminar, `free -m` mostró `Mem: 1904 total, 1474 used, 430 available`, dent
 - HA/quorum, conmutación de VIP, drenaje de nodo y SLO 99.9%: **N/A**.
 - Contraseñas de laboratorio en `deploy/ultra-lite/data/data.yaml`: cámbialas antes de exponer el puerto 80 o 8080.
 - Para volver al plan completo (3 nodos, Terraform, Flux, Wazuh) necesitarías una máquina con ≥16 GB y generar de nuevo esa implementación. Aquí solo quedan `PLATFORM-MIGRATION-PLAN.md`, `MIGRATION-ES.md` y la checklist como explicación de por qué no se pudo ejecutar en este workspace.
-- Las 13 pruebas ejecutadas y sus resultados reales están en [acta-pruebas-ultra-lite.md](acta-pruebas-ultra-lite.md).
+- Las 14 pruebas ejecutadas y sus resultados reales están en [acta-pruebas-ultra-lite.md](acta-pruebas-ultra-lite.md).
